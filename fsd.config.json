@@ -1,0 +1,7 @@
+{
+  "layers": ["app", "pages", "widgets", "features", "entities", "shared"],
+  "root": "src",
+  "nextAppDir": "src/app",
+  "pageExtensions": ["page.tsx", "page.ts", "route.tsx", "route.ts"],
+  "rule": "Imports flow downward only: pages -> widgets -> features -> entities -> shared. A slice exposes only its index.ts."
+}

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --primary: #5145e3;
+  --primary-deep: #3b2fbf;
+  --primary-foreground: #ffffff;
+  --accent-live: #ff5c5c;
+  --accent-teal: #0fb5a6;
+  --background: #f7f7fc;
+  --surface: #ffffff;
+  --foreground: #1b1830;
+  --muted-foreground: #5e5a78;
+  --border: #e4e2f0;
+  --ring: #5145e3;
+  --radius: 0.75rem;
+}
+.dark {
+  --primary: #8b7ff5;
+  --primary-deep: #6d5df6;
+  --primary-foreground: #17142b;
+  --accent-live: #ff6e6e;
+  --accent-teal: #2dd4bf;
+  --background: #12101f;
+  --surface: #1c1930;
+  --foreground: #f2f1fa;
+  --muted-foreground: #a7a3c4;
+  --border: #2e2a4d;
+  --ring: #8b7ff5;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-live: var(--accent-live);
+  --color-accent-teal: var(--accent-teal);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-plex-arabic), "Segoe UI", Tahoma, sans-serif;
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* Print: only the .print-area sheet (invoice) is visible; .no-print hides. */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .no-print { display: none !important; }
+}

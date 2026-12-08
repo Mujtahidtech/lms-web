@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="SML">
+  <defs>
+    <linearGradient id="ogbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241D5E"/>
+      <stop offset="1" stop-color="#12101F"/>
+    </linearGradient>
+    <linearGradient id="ogm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6D5DF6"/>
+      <stop offset="1" stop-color="#3B2FBF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogbg)"/>
+  <rect x="90" y="120" width="150" height="150" rx="40" fill="url(#ogm)"/>
+  <path d="M122 177c15.5-11 32.5-11.5 47.5 1 15-12.5 32-12 47.5-1v55c-15.5-11-32.5-11.5-47.5-1-15-12.5-32-12-47.5 1v-55z" fill="#fff" opacity=".96"/>
+  <polyline points="132,207 155,207 165,188 179,226 189,207 208,207" fill="none" stroke="#FF5C5C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="216" cy="152" r="11" fill="#FF5C5C"/>
+  <text x="280" y="205" font-family="'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif" font-size="96" font-weight="700" fill="#FFFFFF">SML</text>
+  <text x="92" y="360" font-family="'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif" font-size="52" font-weight="700" fill="#FFFFFF">منصة السناتر والمدرسين المستقلين</text>
+  <text x="92" y="430" font-family="'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif" font-size="34" fill="#C9C5EA">دروس لايف، شات مباشر، اختبارات ومتابعة أولياء الأمور — في مكان واحد</text>
+  <rect x="92" y="485" width="210" height="54" rx="27" fill="#FF5C5C"/>
+  <text x="197" y="522" text-anchor="middle" font-family="'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">● مباشر الآن</text>
+</svg>
