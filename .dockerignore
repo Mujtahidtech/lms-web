@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+node_modules
+.next
+out
+coverage
+e2e
+tests
+playwright-report
+test-results
+Dockerfile
+docker-compose*.y*ml
+.dockerignore
+*.md
