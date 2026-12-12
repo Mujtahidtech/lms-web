@@ -5,11 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Building, ClipboardCheck, LayoutDashboard, Megaphone, ShieldCheck, Wallet, X } from "lucide-react";
+import { ArrowRight, Building, ClipboardCheck, LayoutDashboard, LogOut, Megaphone, ShieldCheck, Wallet, X } from "lucide-react";
 import { Button, Card, CardContent, Skeleton } from "@/src/shared/ui";
-import type { ApiError } from "@/src/shared/api";
 import { useSessionStore } from "@/src/shared/lib/store";
+import { useSessionHydrated } from "@/src/shared/lib/use-session-hydrated";
 import { fetchPlatformDashboard } from "@/src/entities/platform";
+import { fetchMe, logoutUser, toSessionUser } from "@/src/features/auth";
 import { LocaleToggle, ThemeToggle } from "@/src/widgets/header";
 import { cn } from "@/src/shared/lib/utils";
 
@@ -22,14 +23,14 @@ const NAV = [
 ] as const;
 
 /**
- * Platform admin shell — a SEPARATE section from the tenant app shell.
+ * Platform admin shell — a SEPARATE section from the tenant app shell, with
+ * its own navigation, header and sign-out. Platform staff land here straight
+ * after login; the tenant app is only offered when the account also belongs
+ * to a center.
  *
- * Who is platform staff? The backend decides with spatie roles
- * (platform_admin = writes, platform_support = read-only), and
- * GET /identity/me does NOT expose them — so this shell probes
- * GET /platform/dashboard (a staff-read endpoint): 200 renders the section,
- * 403 renders an honest "not authorized" screen. Every endpoint re-checks
- * on the server regardless; this gate is UX, not security.
+ * Who is platform staff? GET /identity/me returns `platform_role`
+ * (platform_admin = writes, platform_support = read-only). Every endpoint
+ * re-checks on the server regardless; this gate is UX, not security.
  */
 export function AdminShell({ children, locale }: { children: ReactNode; locale: string }) {
   const t = useTranslations("admin");
@@ -37,22 +38,45 @@ export function AdminShell({ children, locale }: { children: ReactNode; locale: 
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const token = useSessionStore((s) => s.token);
+  const setUser = useSessionStore((s) => s.setUser);
+  const clear = useSessionStore((s) => s.clear);
   const [open, setOpen] = useState(false);
+  const hydrated = useSessionHydrated();
 
   useEffect(() => {
-    if (!token) router.replace("/login");
-  }, [token, router]);
+    if (hydrated && !token) router.replace("/login");
+  }, [hydrated, token, router]);
 
-  const probe = useQuery({
+  const me = useQuery({ queryKey: ["identity", "me"], queryFn: fetchMe, enabled: !!token, retry: false });
+  const platformRole = me.data?.user.platform_role ?? null;
+  // Pending-verification counter for the nav badge (staff only).
+  const dashboard = useQuery({
     queryKey: ["platform", "dashboard"],
     queryFn: fetchPlatformDashboard,
-    enabled: !!token,
+    enabled: !!platformRole,
     retry: false,
   });
 
+  useEffect(() => {
+    if (me.data) setUser(toSessionUser(me.data.user));
+  }, [me.data, setUser]);
+
+  useEffect(() => {
+    if (me.error && (me.error as { status?: number }).status === 401) {
+      clear();
+      router.replace("/login");
+    }
+  }, [me.error, clear, router]);
+
+  const logout = async () => {
+    try { await logoutUser(); } catch {}
+    clear();
+    router.replace("/login");
+  };
+
   if (!token) return null;
 
-  if (probe.isLoading) {
+  if (me.isLoading) {
     return (
       <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8" aria-label={tc("loading")}>
         <Skeleton className="h-10 w-64" />
@@ -62,9 +86,8 @@ export function AdminShell({ children, locale }: { children: ReactNode; locale: 
     );
   }
 
-  if (probe.isError || !probe.data) {
-    const err = probe.error as ApiError | null;
-    const forbidden = !!err && typeof err === "object" && "status" in err && err.status === 403;
+  if (me.isError || !me.data || !platformRole) {
+    const forbidden = !!me.data && !platformRole;
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center px-4 text-center">
         <ShieldCheck className="h-12 w-12 text-muted-foreground" aria-hidden />
@@ -73,14 +96,16 @@ export function AdminShell({ children, locale }: { children: ReactNode; locale: 
         <div className="mt-5 flex gap-2">
           <Link href="/app"><Button>{t("backToApp")}</Button></Link>
           {!forbidden && (
-            <Button variant="outline" onClick={() => probe.refetch()}>{tc("tryAgain")}</Button>
+            <Button variant="outline" onClick={() => me.refetch()}>{tc("tryAgain")}</Button>
           )}
         </div>
       </main>
     );
   }
 
-  const pending = probe.data.dashboard.tenants.pending_verification;
+  const pending = dashboard.data?.dashboard.tenants.pending_verification ?? 0;
+  const hasTenantApp = (me.data.memberships ?? []).length > 0;
+  const user = me.data.user;
 
   return (
     <div className="flex min-h-screen">
@@ -133,10 +158,19 @@ export function AdminShell({ children, locale }: { children: ReactNode; locale: 
             })}
           </ul>
         </nav>
-        <div className="border-t border-border p-3">
-          <Link href="/app" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-background">
-            <ArrowRight className="h-5 w-5 shrink-0 rtl:rotate-180" aria-hidden /> {t("backToApp")}
-          </Link>
+        <div className="space-y-1 border-t border-border p-3">
+          <div className="px-3 py-2">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <p className="text-xs text-muted-foreground">{t(`roleName.${platformRole}` as "roleName.platform_admin")}</p>
+          </div>
+          {hasTenantApp && (
+            <Link href="/app" className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-background">
+              <ArrowRight className="h-5 w-5 shrink-0 rtl:rotate-180" aria-hidden /> {t("openTenantApp")}
+            </Link>
+          )}
+          <button type="button" onClick={logout} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-accent-live hover:bg-background">
+            <LogOut className="h-5 w-5 shrink-0" aria-hidden /> {t("logout")}
+          </button>
         </div>
       </aside>
 

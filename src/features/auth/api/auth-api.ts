@@ -1,4 +1,5 @@
-import { apiGet, apiPost } from "@/src/shared/api";
+import { apiGet, apiPost, apiPut } from "@/src/shared/api";
+import type { PlatformRole, SessionUser } from "@/src/shared/lib/store";
 
 export type AuthUser = {
   id: string;
@@ -7,6 +8,8 @@ export type AuthUser = {
   email: string | null;
   governorate: string | null;
   mobile_verified_at: string | null;
+  /** Platform-level role (no tenant): only platform staff have one. */
+  platform_role?: PlatformRole | null;
 };
 
 export type Membership = {
@@ -39,6 +42,14 @@ export const resetPassword = (body: { mobile: string; code: string; password: st
 export const createTenant = (body: { type: "center" | "solo"; name: string; address?: string }) =>
   apiPost<{ tenant: { id: string; name: string; type: string; status: string } }>("/tenancy/tenants", body);
 
+/** Maps the API user onto what the session store keeps. */
+export const toSessionUser = (u: AuthUser): SessionUser => ({
+  id: u.id, name: u.name, mobile: u.mobile, email: u.email, platformRole: u.platform_role ?? null,
+});
+
 export const fetchMe = () => apiGet<{ user: AuthUser; memberships: Membership[] }>("/identity/me");
 
 export const logoutUser = () => apiPost("/identity/logout");
+
+export const changePassword = (body: { current_password: string; password: string; password_confirmation: string }) =>
+  apiPut<{ password_changed: boolean }>("/identity/password", body);

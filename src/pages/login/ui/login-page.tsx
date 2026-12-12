@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -15,7 +16,10 @@ export async function LoginPage({ locale }: { locale: string }) {
         </Link>
         <span className="flex gap-2"><LocaleToggle locale={locale} /><ThemeToggle /></span>
       </div>
-      <LoginForm />
+      {/* LoginForm reads ?login= (useSearchParams), which needs a Suspense boundary. */}
+      <Suspense fallback={null}>
+        <LoginForm />
+      </Suspense>
       <Link href="/" className="mt-6 text-sm text-muted-foreground hover:text-foreground">{tc("backHome")}</Link>
     </main>
   );

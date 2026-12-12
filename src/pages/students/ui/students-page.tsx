@@ -2,18 +2,19 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { FileUp, UserPlus } from "lucide-react";
+import { FileUp, KeyRound, UserPlus } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Modal } from "@/src/shared/ui";
 import { useSessionStore } from "@/src/shared/lib/store";
 import { useShell } from "@/src/widgets/app-shell";
 import { DataTable, type DataColumn } from "@/src/widgets/data-table";
-import { addStudentMember, fetchMembers, type TenantMember } from "@/src/entities/tenant";
+import { addStudentMember, fetchMembers, resetStudentCredentials, type IssuedCredentials, type TenantMember } from "@/src/entities/tenant";
+import { CredentialsHandover } from "@/src/widgets/credentials-handover";
 import { importConfirm, importPreview, type ImportPreview, type ImportResult } from "@/src/entities/course";
 
 export function StudentsPage() {
   const t = useTranslations("students");
   const tc = useTranslations("common");
-  const { isManager, isStaff } = useShell();
+  const { isManager, isStaff, current } = useShell();
   const tenantId = useSessionStore((s) => s.tenantId);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -23,6 +24,9 @@ export function StudentsPage() {
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  // Login details to hand over (new student or reset) / existing-account notice.
+  const [issued, setIssued] = useState<{ name: string; credentials: IssuedCredentials | null } | null>(null);
+  const [resetTarget, setResetTarget] = useState<TenantMember | null>(null);
 
   const [csv, setCsv] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -36,11 +40,20 @@ export function StudentsPage() {
 
   const addMut = useMutation({
     mutationFn: () => addStudentMember({ name: name.trim(), mobile: mobile.trim(), email: email.trim() || undefined }),
-    onSuccess: () => {
+    onSuccess: (res) => {
       setAddOpen(false); setName(""); setMobile(""); setEmail(""); setFormError(null);
+      setIssued({ name: res.member.name, credentials: res.credentials });
       qc.invalidateQueries({ queryKey: ["tenancy", "members"] });
     },
     onError: (e: { message?: string }) => setFormError(e?.message ?? tc("serverError")),
+  });
+
+  const resetMut = useMutation({
+    mutationFn: (m: TenantMember) => resetStudentCredentials(m.user_id),
+    onSuccess: (res, m) => {
+      setResetTarget(null);
+      setIssued({ name: m.name ?? m.mobile ?? "", credentials: res.credentials });
+    },
   });
 
   const previewMut = useMutation({
@@ -68,6 +81,17 @@ export function StudentsPage() {
     { key: "name", header: t("colName"), render: (m) => <span className="font-semibold">{m.name ?? "—"}</span>, sortValue: (m) => m.name ?? "", searchValue: (m) => m.name ?? "" },
     { key: "mobile", header: t("colMobile"), render: (m) => <span dir="ltr">{m.mobile ?? "—"}</span>, searchValue: (m) => m.mobile ?? "" },
     { key: "role", header: t("colRole"), render: () => <Badge variant="teal">{t("studentBadge")}</Badge> },
+    ...(canManage
+      ? [{
+          key: "actions",
+          header: t("colActions"),
+          render: (m: TenantMember) => (
+            <Button size="sm" variant="outline" onClick={() => { resetMut.reset(); setResetTarget(m); }}>
+              <KeyRound className="h-4 w-4" aria-hidden /> {t("resetCredentials")}
+            </Button>
+          ),
+        } satisfies DataColumn<TenantMember>]
+      : []),
   ];
 
   return (
@@ -162,6 +186,32 @@ export function StudentsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={t("resetConfirmTitle")}>
+        <div className="space-y-4">
+          <p className="text-sm">{t("resetConfirm", { name: resetTarget?.name ?? "" })}</p>
+          {resetMut.isError && <p className="text-sm text-accent-live" role="alert">{(resetMut.error as { message?: string })?.message ?? tc("serverError")}</p>}
+          <div className="flex gap-2">
+            <Button onClick={() => resetTarget && resetMut.mutate(resetTarget)} disabled={resetMut.isPending}>
+              {resetMut.isPending ? tc("loading") : t("resetAction")}
+            </Button>
+            <Button variant="outline" onClick={() => setResetTarget(null)}>{tc("cancel")}</Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={!!issued} onClose={() => setIssued(null)} title={issued?.credentials ? t("credentialsFor", { name: issued.name }) : t("credentialsTitle")}>
+        {issued && (
+          <div className="space-y-4">
+            {issued.credentials ? (
+              <CredentialsHandover name={issued.name} credentials={issued.credentials} placeName={current?.name ?? ""} kind="student" />
+            ) : (
+              <p className="text-sm">{t("existingAccount", { name: issued.name })}</p>
+            )}
+            <Button className="w-full" onClick={() => setIssued(null)}>{t("done")}</Button>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title={t("addTitle")}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (name.trim() && mobile.trim()) addMut.mutate(); }}>

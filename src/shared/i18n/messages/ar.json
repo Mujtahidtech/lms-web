@@ -944,7 +944,16 @@
     "tenantStatus": "الحالة",
     "tenantTitle": "إعدادات السنتر",
     "tenantType": "النوع",
-    "title": "الإعدادات"
+    "title": "الإعدادات",
+    "passwordTitle": "تغيير كلمة السر",
+    "passwordHint": "بعد التغيير هيتم تسجيل خروجك من باقي الأجهزة.",
+    "currentPassword": "كلمة السر الحالية",
+    "newPassword": "كلمة السر الجديدة",
+    "confirmPassword": "تأكيد كلمة السر الجديدة",
+    "passwordMismatch": "كلمتين السر مش متطابقين",
+    "passwordShort": "كلمة السر لازم تكون 8 حروف على الأقل",
+    "passwordSave": "تغيير كلمة السر",
+    "passwordChanged": "اتغيرت كلمة السر بنجاح"
   },
   "shell": {
     "loadError": "اتأكد إن الـ API شغال وحاول تاني. لو المشكلة مستمرة سجل دخولك من جديد.",
@@ -1023,7 +1032,16 @@
     "search": "ابحث بالاسم أو الموبايل…",
     "studentBadge": "طالب",
     "subtitle": "أضف طالب واحد بنفسك، أو استورد قائمة كاملة من ملف CSV بمعاينة قبل الحفظ.",
-    "title": "طلاب السنتر"
+    "title": "طلاب السنتر",
+    "credentialsTitle": "بيانات دخول الطالب",
+    "credentialsFor": "بيانات دخول {name}",
+    "existingAccount": "{name} عنده حساب بالفعل على المنصة واتضاف للسنتر — يدخل بنفس كلمة السر بتاعته. لو نسيها، استخدم «بيانات دخول جديدة» من قائمة الطلاب.",
+    "resetCredentials": "بيانات دخول جديدة",
+    "resetConfirmTitle": "إصدار بيانات دخول جديدة",
+    "resetConfirm": "هيتعمل لـ {name} كلمة سر جديدة، والقديمة هتبطل وهيتم تسجيل خروجه من كل الأجهزة. تكمل؟",
+    "resetAction": "إصدار كلمة سر جديدة",
+    "colActions": "إجراءات",
+    "done": "تم"
   },
   "table": {
     "error": "مش قادرين نجيب البيانات. حاول تاني.",
@@ -1719,6 +1737,70 @@
     },
     "errors": {
       "supportReadOnly": "حسابك دعم منصة (اطلاع فقط) — العملية دي لأدمن المنصة بس، والسيرفر رفضها."
-    }
+    },
+    "logout": "تسجيل الخروج",
+    "openTenantApp": "فتح تطبيق السنتر",
+    "roleName": {
+      "platform_admin": "أدمن المنصة",
+      "platform_support": "دعم المنصة"
+    },
+    "newTenant": "إضافة سنتر / مدرس",
+    "newTenantTitle": "إضافة سنتر أو مدرس مستقل",
+    "newTenantSubtitle": "الحساب بيتفعّل على طول من غير طابور تحقق، وبيتعمل لصاحبه حساب دخول جاهز.",
+    "tenantSection": "بيانات الحساب",
+    "ownerSection": "صاحب الحساب",
+    "planSection": "الاشتراك (اختياري)",
+    "fieldType": "النوع",
+    "fieldName": "الاسم الظاهر",
+    "fieldAddress": "العنوان (اختياري)",
+    "fieldSubdomain": "الـ Subdomain (اختياري)",
+    "subdomainHint": "حروف إنجليزي صغيرة وأرقام وشَرطة بس، مثال: alnoor-center",
+    "ownerName": "اسم صاحب الحساب",
+    "ownerMobile": "موبايل الدخول",
+    "ownerEmail": "الإيميل (اختياري)",
+    "fieldPlan": "الباقة",
+    "noPlanOption": "من غير اشتراك دلوقتي",
+    "fieldTrialDays": "أيام تجربة مجانية (اختياري)",
+    "trialHint": "سيبها فاضية عشان الاشتراك يبدأ مدفوع لمدة شهر.",
+    "createTenant": "إنشاء الحساب",
+    "created": "تم إنشاء {name} وتفعيله",
+    "ownerExisting": "{name} عنده حساب بالفعل واتربط كصاحب للحساب الجديد — هيدخل بنفس كلمة السر بتاعته.",
+    "goToTenant": "فتح صفحة الحساب",
+    "createAnother": "إضافة حساب تاني",
+    "viewTenant": "التفاصيل",
+    "tenantDetailTitle": "تفاصيل الحساب",
+    "backToTenants": "رجوع للسناتر والمدرسين",
+    "membersTitle": "الأعضاء",
+    "subscriptionsTitle": "سجل الاشتراكات",
+    "noSubscriptions": "مفيش اشتراكات لسه.",
+    "memberRole": {
+      "owner": "مالك",
+      "manager": "مدير",
+      "teacher": "مدرس",
+      "assistant": "مساعد",
+      "student": "طالب",
+      "independent": "مدرس مستقل"
+    },
+    "colMember": "الاسم",
+    "colMobile": "الموبايل",
+    "colRole": "الدور",
+    "colJoined": "تاريخ الانضمام",
+    "colPlan": "الباقة",
+    "colStatus": "الحالة",
+    "colPeriod": "الفترة",
+    "noMembers": "مفيش أعضاء.",
+    "subdomainLabel": "الـ Subdomain"
+  },
+  "credentials": {
+    "copy": "نسخ",
+    "copied": "اتنسخ",
+    "copyFailed": "النسخ فشل",
+    "loginLink": "رابط الدخول",
+    "loginWith": "الدخول برقم الموبايل",
+    "password": "كلمة السر المؤقتة",
+    "onceWarning": "كلمة السر دي بتظهر مرة واحدة بس — انسخ الرسالة وابعتها دلوقتي. لو ضاعت، تقدر تصدر بيانات جديدة في أي وقت.",
+    "welcomeTitle": "رسالة الترحيب",
+    "welcomeStudent": "أهلًا {name} 👋\nتم إنشاء حسابك على منصة {place}.\n\nرابط الدخول:\n{url}\n\nرقم الموبايل: {login}\nكلمة السر: {password}\n\nبعد أول دخول غيّر كلمة السر من صفحة الإعدادات. بالتوفيق! 🎓",
+    "welcomeOwner": "أهلًا {name} 👋\nتم تفعيل حساب {place} على منصة SML.\n\nرابط الدخول:\n{url}\n\nرقم الموبايل: {login}\nكلمة السر: {password}\n\nبعد أول دخول غيّر كلمة السر من صفحة الإعدادات، وابدأ بإضافة الكورسات والطلاب."
   }
 }

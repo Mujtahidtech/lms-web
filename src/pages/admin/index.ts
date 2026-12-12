@@ -5,3 +5,5 @@ export { AdminVerificationDetailPage } from "./ui/verification-detail-page";
 export { AdminTenantsPage } from "./ui/tenants-page";
 export { AdminPlansPage } from "./ui/plans-page";
 export { AdminLeadsPage } from "./ui/leads-page";
+export { AdminNewTenantPage } from "./ui/new-tenant-page";
+export { AdminTenantDetailPage } from "./ui/tenant-detail-page";

@@ -7,6 +7,7 @@ import { useSessionStore } from "@/src/shared/lib/store";
 import { useShell } from "@/src/widgets/app-shell";
 import { fetchTenantSettings, updateTenantSettings } from "@/src/entities/tenant";
 import { fetchProfile, updateProfile } from "@/src/entities/user";
+import { ChangePasswordCard } from "@/src/features/auth";
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
@@ -175,6 +176,7 @@ export function SettingsPage() {
           )}
         </CardContent>
       </Card>
+      <ChangePasswordCard />
     </div>
   );
 }

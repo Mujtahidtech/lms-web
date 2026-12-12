@@ -10,10 +10,19 @@ export function Modal({ open, onClose, title, children, labelledBy = "sml-modal-
   labelledBy?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Parents usually pass an inline `onClose`, i.e. a new function on every
+  // render. Reading it through a ref keeps the focus effect below tied to
+  // `open` only — otherwise every keystroke in a field inside the dialog
+  // re-ran the effect, which moved focus to the panel and the user had to
+  // click the input again after each character.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCloseRef.current(); };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     // A11y (phase 8): move focus into the dialog on open and return it to the
@@ -26,7 +35,7 @@ export function Modal({ open, onClose, title, children, labelledBy = "sml-modal-
       document.body.style.overflow = "";
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

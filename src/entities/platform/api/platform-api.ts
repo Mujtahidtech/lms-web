@@ -195,3 +195,48 @@ export const fetchPlatformLeads = (params: { status?: string; page?: number; per
 
 export const updatePlatformLeadStatus = (leadId: string, status: LeadStatus) =>
   apiPatch<{ lead: PlatformLead }>(`/platform/leads/${leadId}/status`, { status });
+
+export type PlatformTenantMember = {
+  user_id: string;
+  name: string | null;
+  mobile: string | null;
+  email: string | null;
+  role: string;
+  joined_at: string | null;
+};
+
+export type PlatformSubscriptionRow = {
+  id: string;
+  plan_id: string;
+  plan_name: string | null;
+  status: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  trial_ends_at: string | null;
+  gateway: string | null;
+};
+
+export const fetchPlatformTenant = (tenantId: string) =>
+  apiGet<{ tenant: PlatformTenant; members: PlatformTenantMember[]; subscriptions: PlatformSubscriptionRow[] }>(
+    `/platform/tenants/${tenantId}`
+  );
+
+export type CreatePlatformTenantBody = {
+  type: "center" | "solo";
+  name: string;
+  address?: string;
+  subdomain?: string;
+  owner_name: string;
+  owner_mobile: string;
+  owner_email?: string;
+  plan_id?: string;
+  trial_days?: number;
+};
+
+export const createPlatformTenant = (body: CreatePlatformTenantBody) =>
+  apiPost<{
+    tenant: PlatformTenant;
+    owner: { id: string; name: string; mobile: string; email: string | null };
+    /** null when the owner already had an account. */
+    credentials: { login: string; mobile: string; email: string | null; password: string } | null;
+  }>("/platform/tenants", body);

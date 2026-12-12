@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Ban, CalendarClock, RefreshCw, Search, Wallet } from "lucide-react";
+import { Ban, CalendarClock, Eye, Plus, RefreshCw, Search, Wallet } from "lucide-react";
 import { Button, Card, CardContent, Input, Modal } from "@/src/shared/ui";
 import {
   changePlatformTenantPlan,
@@ -82,9 +83,14 @@ export function AdminTenantsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("tenantsTitle")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("tenantsSubtitle")}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">{t("tenantsTitle")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("tenantsSubtitle")}</p>
+        </div>
+        <Link href="/admin/tenants/new" className="ms-auto">
+          <Button><Plus className="h-4 w-4" aria-hidden /> {t("newTenant")}</Button>
+        </Link>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -117,7 +123,7 @@ export function AdminTenantsPage() {
               <Card key={tenant.id}>
                 <CardContent className="space-y-3 pt-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <b>{tenant.name}</b>
+                    <Link href={`/admin/tenants/${tenant.id}`} className="font-bold hover:text-primary hover:underline">{tenant.name}</Link>
                     <TenantTypeBadge type={tenant.type} />
                     <TenantStatusBadge status={tenant.status} />
                     <span className="ms-auto text-xs text-muted-foreground">{fmt(tenant.created_at)}</span>
@@ -134,6 +140,9 @@ export function AdminTenantsPage() {
                     )}
                   </p>
                   <div className="flex flex-wrap gap-2">
+                    <Link href={`/admin/tenants/${tenant.id}`}>
+                      <Button size="sm" variant="outline"><Eye className="h-4 w-4" aria-hidden /> {t("viewTenant")}</Button>
+                    </Link>
                     {tenant.status === "suspended" ? (
                       <Button size="sm" variant="outline" onClick={() => openAction({ kind: "reactivate", tenant })}>
                         <RefreshCw className="h-4 w-4" aria-hidden /> {t("reactivate")}

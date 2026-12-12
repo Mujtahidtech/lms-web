@@ -21,7 +21,7 @@ import { fetchMembers } from "@/src/entities/tenant";
 import { fetchCourses, fetchGroups } from "@/src/entities/course";
 import { startCall } from "@/src/entities/live-session";
 import { POLLING_INTERVAL_MS, useRealtimeStatus } from "@/src/shared/realtime";
-import { ActiveCallWindow, IncomingCallPrompt, useCallStore } from "@/src/features/join-live";
+import { useCallStore } from "@/src/features/join-live";
 import type { ApiError } from "@/src/shared/api";
 
 export function ChatPage() {
@@ -396,8 +396,6 @@ export function ChatPage() {
         )}
       </Modal>
 
-      <ActiveCallWindow />
-      <IncomingCallPrompt />
     </div>
   );
 }

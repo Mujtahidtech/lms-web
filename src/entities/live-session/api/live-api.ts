@@ -84,6 +84,10 @@ export const rejectCall = (id: string) => apiPost<{ call: LiveCall }>(`/live/cal
 
 export const endCall = (id: string) => apiPost<{ call: LiveCall }>(`/live/calls/${id}/end`);
 
+/** Calls ringing for me right now (discovery after a reload or a missed realtime event). */
+export const fetchIncomingCalls = () =>
+  apiGet<{ calls: (LiveCall & { caller_name: string | null })[] }>("/live/calls/incoming");
+
 /** Live reminders as delivered by the notification centre (type=live_reminder,
  *  data.session_id) — the full notification centre UI is phase 7; here we only
  *  surface live reminders with a direct link into the room. */

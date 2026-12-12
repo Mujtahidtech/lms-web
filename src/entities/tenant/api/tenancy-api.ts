@@ -49,8 +49,20 @@ export const inviteMember = (body: { mobile?: string; email?: string; role: stri
 export const acceptInvitation = (token: string) =>
   apiPost<{ member: { id: string; tenant_id: string; user_id: string; role: string } }>("/tenancy/invitations/accept", { token });
 
+/** One-time login details returned when an account is created or reset. */
+export type IssuedCredentials = { login: string; mobile: string; email: string | null; password: string };
+
 export const addStudentMember = (body: { name: string; mobile: string; email?: string }) =>
-  apiPost<{ member: { id: string; tenant_id: string; user_id: string; role: string } }>("/tenancy/members/students", body);
+  apiPost<{
+    member: { id: string; tenant_id: string; user_id: string; role: string; name: string; mobile: string };
+    /** null when the mobile already had an account (it keeps its own password). */
+    credentials: IssuedCredentials | null;
+    existing_account: boolean;
+  }>("/tenancy/members/students", body);
+
+/** Issue a new one-time password for a student (old sessions are signed out). */
+export const resetStudentCredentials = (userId: string) =>
+  apiPost<{ credentials: IssuedCredentials }>(`/tenancy/members/students/${userId}/reset-credentials`);
 
 export const fetchTenantSettings = () => apiGet<{ settings: TenantSettings | null }>("/tenancy/settings");
 

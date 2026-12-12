@@ -195,7 +195,11 @@ export function ChatThread({ conversation, names, canModerate, onStartCall, comp
         reply_to_id: replyTo?.id ?? null,
       }),
     onSuccess: (res, payload) => {
-      setMessages((prev) => prev.map((m) => (m.id === payload.tempId ? res.message : m)));
+      // The realtime echo of our own message can arrive before this
+      // response: drop that copy so the message is not shown twice.
+      setMessages((prev) =>
+        prev.filter((m) => m.id !== res.message.id).map((m) => (m.id === payload.tempId ? res.message : m))
+      );
       setReplyTo(null);
       void queryClient.invalidateQueries({ queryKey: ["chat", "conversations"] });
     },

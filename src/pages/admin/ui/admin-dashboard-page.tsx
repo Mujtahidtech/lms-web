@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Building, CircleDollarSign, ClipboardCheck, GraduationCap, Video } from "lucide-react";
+import { Building, CircleDollarSign, ClipboardCheck, GraduationCap, Plus, Video } from "lucide-react";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@/src/shared/ui";
 import { fetchPlatformDashboard } from "@/src/entities/platform";
 import { formatCents } from "@/src/entities/payment";
@@ -64,9 +64,14 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("dashboardTitle")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("dashboardSubtitle")}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">{t("dashboardTitle")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("dashboardSubtitle")}</p>
+        </div>
+        <Link href="/admin/tenants/new" className="ms-auto">
+          <Button><Plus className="h-4 w-4" aria-hidden /> {t("newTenant")}</Button>
+        </Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

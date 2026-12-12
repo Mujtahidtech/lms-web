@@ -5,13 +5,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button, Skeleton } from "@/src/shared/ui";
 import { useSessionStore } from "@/src/shared/lib/store";
-import { createTenant, fetchMe } from "@/src/features/auth";
+import { useSessionHydrated } from "@/src/shared/lib/use-session-hydrated";
+import { createTenant, fetchMe, toSessionUser } from "@/src/features/auth";
 import { fetchMyTenants } from "@/src/entities/tenant";
-import { fetchPlatformDashboard } from "@/src/entities/platform";
 import { PreviewBanner } from "@/src/widgets/preview-banner/ui/preview-banner";
 import { TenantNotActiveModal } from "@/src/widgets/tenant-not-active-modal/ui/tenant-not-active-modal";
 import { AppSidebar, type NavItem } from "@/src/widgets/sidebar";
 import { AppHeader } from "@/src/widgets/header";
+import { CallLayer } from "@/src/features/join-live";
 import { MANAGER_ROLES, STAFF_ROLES, ShellContext, type ShellData } from "../model/shell-context";
 
 export function AppShell({ children, locale }: { children: ReactNode; locale: string }) {
@@ -23,10 +24,11 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: st
   const setUser = useSessionStore((s) => s.setUser);
   const clear = useSessionStore((s) => s.clear);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const hydrated = useSessionHydrated();
 
   useEffect(() => {
-    if (!token) router.replace("/login");
-  }, [token, router]);
+    if (hydrated && !token) router.replace("/login");
+  }, [hydrated, token, router]);
 
   // Retry a tenant creation interrupted during registration (phase 1 flow).
   useEffect(() => {
@@ -45,24 +47,12 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: st
 
   const meQuery = useQuery({ queryKey: ["identity", "me"], queryFn: fetchMe, enabled: !!token, retry: false });
   const tenantsQuery = useQuery({ queryKey: ["tenancy", "my-tenants"], queryFn: fetchMyTenants, enabled: !!token, retry: false });
-  // Platform staff probe (phase 7): /identity/me does not expose the spatie
-  // platform roles, so the nav shows the admin entry only when the staff-read
-  // dashboard endpoint actually answers. One cached request; silent 403 for
-  // everyone else.
-  const platformProbe = useQuery({
-    queryKey: ["platform", "dashboard"],
-    queryFn: fetchPlatformDashboard,
-    enabled: !!token,
-    retry: false,
-    staleTime: 5 * 60_000,
-  });
-  const isPlatformStaff = !!platformProbe.data;
+  // /identity/me carries the platform role: no more 403 probe of the admin
+  // API on every page for regular users.
+  const isPlatformStaff = !!meQuery.data?.user.platform_role;
 
   useEffect(() => {
-    if (meQuery.data) {
-      const u = meQuery.data.user;
-      setUser({ id: u.id, name: u.name, mobile: u.mobile, email: u.email });
-    }
+    if (meQuery.data) setUser(toSessionUser(meQuery.data.user));
   }, [meQuery.data, setUser]);
 
   useEffect(() => {
@@ -72,7 +62,14 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: st
     }
   }, [meQuery.error, clear, router]);
 
-  const memberships = tenantsQuery.data?.memberships ?? [];
+  const memberships = useMemo(() => tenantsQuery.data?.memberships ?? [], [tenantsQuery.data]);
+
+  // Platform staff with no center/teacher membership have nothing to do in
+  // the tenant app: their whole flow lives in /admin.
+  const adminOnly = isPlatformStaff && tenantsQuery.isSuccess && memberships.length === 0;
+  useEffect(() => {
+    if (adminOnly) router.replace("/admin");
+  }, [adminOnly, router]);
 
   // Default the current tenant to the stored one, else the first membership.
   useEffect(() => {
@@ -118,7 +115,11 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: st
 
   if (!token) return null;
 
-  if (meQuery.isLoading || tenantsQuery.isLoading) {
+  // Tenant-scoped pages send X-Tenant-Id: never render them before the
+  // current tenant is known (otherwise their first requests fail with 400).
+  const tenantPending = memberships.length > 0 && (!tenantId || !memberships.some((m) => m.id === tenantId));
+
+  if (meQuery.isLoading || tenantsQuery.isLoading || tenantPending || adminOnly) {
     return (
       <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8" aria-label={t("loading")}>
         <Skeleton className="h-10 w-64" /><Skeleton className="h-40 w-full" /><Skeleton className="h-40 w-full" />
@@ -156,6 +157,7 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: st
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
         </div>
         <TenantNotActiveModal />
+        {current?.status === "active" && <CallLayer userId={meQuery.data.user.id} tenantId={tenantId} />}
       </div>
     </ShellContext.Provider>
   );

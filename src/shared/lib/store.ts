@@ -1,7 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type SessionUser = { id: string; name: string; mobile: string; email: string | null };
+export type PlatformRole = "platform_admin" | "platform_support";
+
+export type SessionUser = {
+  id: string;
+  name: string;
+  mobile: string;
+  email: string | null;
+  /** Set only for platform staff — decides the admin vs. app home. */
+  platformRole?: PlatformRole | null;
+};
 
 type SessionState = {
   token: string | null;

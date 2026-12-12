@@ -3,15 +3,9 @@ import { create } from "zustand";
 import type { LiveCall } from "@/src/entities/live-session";
 
 /**
- * Active call window state (phase 6). The caller flow fills this from the
- * POST /live/calls response (the backend returns the caller's LiveKit token
- * immediately). Accept/reject/end are wired to the real endpoints.
- *
- * Backend gap (documented in the phase report): the backend exposes NO
- * endpoint to list ringing calls and broadcasts NO call event, so a callee
- * cannot discover an incoming call id from the API today — the incoming-call
- * UI below is fully wired to accept/reject but can only appear once the
- * backend offers discovery (GET /live/calls/incoming or a broadcast event).
+ * Call state. The caller fills `active` from the POST /live/calls response
+ * (LiveKit token included). `incoming` is filled by CallLayer from the
+ * `.call.incoming` broadcast or GET /live/calls/incoming.
  */
 export type ActiveCallState = {
   call: LiveCall;

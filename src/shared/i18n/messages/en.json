@@ -943,7 +943,16 @@
     "tenantStatus": "Status",
     "tenantTitle": "Workspace settings",
     "tenantType": "Type",
-    "title": "Settings"
+    "title": "Settings",
+    "passwordTitle": "Change password",
+    "passwordHint": "Your other devices will be signed out.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "Passwords do not match",
+    "passwordShort": "Password must be at least 8 characters",
+    "passwordSave": "Change password",
+    "passwordChanged": "Password changed"
   },
   "shell": {
     "loadError": "Make sure the API is running and try again. If it keeps failing, sign in again.",
@@ -1022,7 +1031,16 @@
     "search": "Search by name or mobile…",
     "studentBadge": "Student",
     "subtitle": "Add one student yourself, or import a whole list from a CSV file with a preview before saving.",
-    "title": "Workspace students"
+    "title": "Workspace students",
+    "credentialsTitle": "Student login details",
+    "credentialsFor": "Login details for {name}",
+    "existingAccount": "{name} already has an account and was added to the center — they keep their own password. If they forgot it, use “New login details” from the students list.",
+    "resetCredentials": "New login details",
+    "resetConfirmTitle": "Issue new login details",
+    "resetConfirm": "{name} gets a new password; the old one stops working and they are signed out everywhere. Continue?",
+    "resetAction": "Issue new password",
+    "colActions": "Actions",
+    "done": "Done"
   },
   "table": {
     "error": "We couldn't load the data. Try again.",
@@ -1718,6 +1736,70 @@
     },
     "errors": {
       "supportReadOnly": "Your account is platform support (read-only) — this action is platform-admin only, and the server refused it."
-    }
+    },
+    "logout": "Sign out",
+    "openTenantApp": "Open center app",
+    "roleName": {
+      "platform_admin": "Platform admin",
+      "platform_support": "Platform support"
+    },
+    "newTenant": "Add center / teacher",
+    "newTenantTitle": "Add a center or independent teacher",
+    "newTenantSubtitle": "The account is active right away (no verification queue) and its owner gets ready-to-use login details.",
+    "tenantSection": "Account",
+    "ownerSection": "Owner",
+    "planSection": "Subscription (optional)",
+    "fieldType": "Type",
+    "fieldName": "Display name",
+    "fieldAddress": "Address (optional)",
+    "fieldSubdomain": "Subdomain (optional)",
+    "subdomainHint": "Lowercase letters, digits and hyphens only, e.g. alnoor-center",
+    "ownerName": "Owner name",
+    "ownerMobile": "Login mobile",
+    "ownerEmail": "Email (optional)",
+    "fieldPlan": "Plan",
+    "noPlanOption": "No subscription for now",
+    "fieldTrialDays": "Free trial days (optional)",
+    "trialHint": "Leave empty to start a paid one-month subscription.",
+    "createTenant": "Create account",
+    "created": "{name} created and activated",
+    "ownerExisting": "{name} already had an account and is now the owner — they keep their own password.",
+    "goToTenant": "Open account page",
+    "createAnother": "Add another",
+    "viewTenant": "Details",
+    "tenantDetailTitle": "Account details",
+    "backToTenants": "Back to centers & teachers",
+    "membersTitle": "Members",
+    "subscriptionsTitle": "Subscription history",
+    "noSubscriptions": "No subscriptions yet.",
+    "memberRole": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "teacher": "Teacher",
+      "assistant": "Assistant",
+      "student": "Student",
+      "independent": "Independent teacher"
+    },
+    "colMember": "Name",
+    "colMobile": "Mobile",
+    "colRole": "Role",
+    "colJoined": "Joined",
+    "colPlan": "Plan",
+    "colStatus": "Status",
+    "colPeriod": "Period",
+    "noMembers": "No members.",
+    "subdomainLabel": "Subdomain"
+  },
+  "credentials": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "loginLink": "Login link",
+    "loginWith": "Sign in with mobile",
+    "password": "Temporary password",
+    "onceWarning": "This password is shown only once — copy the message and send it now. If it gets lost you can issue new details at any time.",
+    "welcomeTitle": "Welcome message",
+    "welcomeStudent": "Hi {name} 👋\nYour account on {place} is ready.\n\nLogin link:\n{url}\n\nMobile: {login}\nPassword: {password}\n\nPlease change your password from Settings after your first login. Good luck! 🎓",
+    "welcomeOwner": "Hi {name} 👋\n{place} is now active on SML.\n\nLogin link:\n{url}\n\nMobile: {login}\nPassword: {password}\n\nChange your password from Settings after your first login, then start adding courses and students."
   }
 }

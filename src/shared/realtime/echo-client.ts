@@ -154,6 +154,34 @@ export function subscribeUserNotifications(userId: string, onNotification: () =>
   };
 }
 
+/**
+ * Call signalling on the user's own channel: `.call.incoming` when someone
+ * rings you, `.call.updated` when the other side accepts / rejects / ends.
+ * Only stops these listeners on cleanup — the channel itself is shared with
+ * the notification subscription and must stay joined.
+ */
+export function subscribeUserCalls(
+  userId: string,
+  handlers: {
+    onIncoming: (payload: { call: unknown; from_name: string | null }) => void;
+    onUpdated: (payload: { call: unknown }) => void;
+  }
+): () => void {
+  const echo = getEcho();
+  if (!echo) return () => {};
+  const channel = echo.private(`App.Models.User.${userId}`);
+  channel.listen(".call.incoming", handlers.onIncoming);
+  channel.listen(".call.updated", handlers.onUpdated);
+  return () => {
+    try {
+      channel.stopListening(".call.incoming", handlers.onIncoming);
+      channel.stopListening(".call.updated", handlers.onUpdated);
+    } catch {
+      /* already gone */
+    }
+  };
+}
+
 /** Polling cadence used when realtime is not live (phase 6 fallback). */
 export const POLLING_INTERVAL_MS = 15_000;
 

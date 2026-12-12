@@ -10,10 +10,8 @@ import { LiveStage } from "@/src/widgets/live-stage";
  * Call overlays (phase 6).
  * - ActiveCallWindow: the caller lands here straight from POST /live/calls
  *   (token included in the response). Ending the window calls POST end.
- * - IncomingCallPrompt: fully wired to accept/reject — it renders whenever a
- *   ringing call is placed in the store. Backend gap: today the API offers
- *   no incoming-call discovery (no list endpoint, no broadcast event), so
- *   nothing can populate it yet; see the phase report.
+ * - IncomingCallPrompt: accept/reject for a ringing call that CallLayer put
+ *   in the store (realtime `.call.incoming` or GET /live/calls/incoming).
  */
 export function ActiveCallWindow() {
   const t = useTranslations("live");
